@@ -6,14 +6,14 @@ import { NotifcationStatus, NotificationEntity } from 'src/entities/notification
 import { Repository } from 'typeorm';
 
 @Injectable()
-export class RabbitmqService implements OnModuleInit,OnModuleDestroy {
+export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
 
-    constructor(@InjectRepository(NotificationEntity) private readonly notificationRepository:Repository<NotificationEntity>,private readonly emailService:EmailService){}
+    constructor(@InjectRepository(NotificationEntity) private readonly notificationRepository: Repository<NotificationEntity>, private readonly emailService: EmailService) { }
 
     private readonly logger = new Logger(RabbitmqService.name);
 
-    private connection!:amqp.ChannelModel;
-    private channel!:amqp.ConfirmChannel;
+    private connection!: amqp.ChannelModel;
+    private channel!: amqp.ConfirmChannel;
 
     async onModuleInit() {
 
@@ -25,12 +25,12 @@ export class RabbitmqService implements OnModuleInit,OnModuleDestroy {
         await this.channel.assertExchange(
             'notifyflow.notifications',
             'direct',
-            {durable:true}
+            { durable: true }
         );
 
         await this.channel.assertQueue(
             'notifications.email',
-            {durable:true}
+            { durable: true }
         );
 
         await this.channel.bindQueue(
@@ -42,27 +42,28 @@ export class RabbitmqService implements OnModuleInit,OnModuleDestroy {
         this.logger.log('Worker connected to RabbitMQ!');
 
         await this.startEmailConsumer();
-        
+
     }
 
-    private async startEmailConsumer(){
-        
+    private async startEmailConsumer() {
+
         await this.channel.prefetch(1);
 
         await this.channel.consume('notifications.email',
             async (message) => {
-                if(!message) return;
+                if (!message) return;
 
-                try{
-                    const data = JSON.parse(message.content.toString());
+                const data = JSON.parse(message.content.toString());
 
-                    const notificationId = data.notificationId;
+                const notificationId = data.notificationId;
 
-                    const retry = data.retryCount ?? 0;
+                const retryCount = data.retryCount ?? 0;
 
-                    const notification = await this.notificationRepository.findOneBy({id:notificationId});
+                try {
 
-                    if(!notification){
+                    const notification = await this.notificationRepository.findOneBy({ id: notificationId });
+
+                    if (!notification) {
                         this.logger.warn(`notification not found ${notificationId}`);
                         this.channel.ack(message);
                         return;
@@ -72,9 +73,9 @@ export class RabbitmqService implements OnModuleInit,OnModuleDestroy {
                     await this.notificationRepository.save(notification);
 
                     await this.emailService.sendMail({
-                        to:notification.to,
-                        subject:notification.subject,
-                        body:notification.body
+                        to: notification.to,
+                        subject: notification.subject,
+                        body: notification.body
                     });
 
                     notification.status = NotifcationStatus.SENT;
@@ -87,9 +88,58 @@ export class RabbitmqService implements OnModuleInit,OnModuleDestroy {
 
                 }
 
-                catch(err){
-                    this.logger.error('Email processing failed',err);
-                    this.channel.nack(message,false,false);
+                catch (err) {
+                    this.logger.error('Email processing failed', err);
+
+                    try {
+                        const retryQueue = this.getRetryQueue(retryCount);
+
+                        if (retryQueue) {
+
+                            const nextRetryCount = retryCount + 1;
+
+                            this.publishRetryMessage(retryQueue, notificationId, nextRetryCount);
+
+                            await this.notificationRepository.update(
+                                notificationId,
+                                { status: NotifcationStatus.RETRYING }
+                            );
+
+                            this.logger.warn(
+                                `Retry ${nextRetryCount} scheduled for notification ${notificationId}`
+                            )
+
+                        }
+
+                        else {
+
+                            await this.publishDeadLetterMessage(notificationId, retryCount);
+
+                            await this.notificationRepository.update(
+                                notificationId,
+                                { status: NotifcationStatus.FAILED }
+                            );
+
+                            this.logger.error(
+                                `Retries exhausted for notification ${notificationId}`,
+                            );
+
+                            this.channel.ack(message);
+
+                        }
+
+                    }
+                    catch (retryErr) {
+
+                        this.logger.error(
+                            'Failed to schedule retry or dead-letter message',
+                            retryErr,
+                        );
+
+                        this.channel.nack(message,false,true);
+
+                    }
+
                 }
             }
         )
@@ -98,11 +148,7 @@ export class RabbitmqService implements OnModuleInit,OnModuleDestroy {
 
     }
 
-    private async publishRetryMessage(
-        routingKey:string,
-        notificationId:string,
-        retryCount:number
-    ){
+    private async publishDeadLetterMessage(notificationId: string, retryCount: number) {
 
         const messageBuffer = Buffer.from(
             JSON.stringify({
@@ -111,14 +157,42 @@ export class RabbitmqService implements OnModuleInit,OnModuleDestroy {
             })
         );
 
-         this.channel.publish(
+        this.channel.publish(
+            'notifyflow.dead',
+            'notification.email.dead',
+            messageBuffer,
+            {
+                persistent: true,
+                contentType: 'application/json',
+                mandatory: true
+            }
+        )
+
+        await this.channel.waitForConfirms();
+
+    }
+
+    private async publishRetryMessage(
+        routingKey: string,
+        notificationId: string,
+        retryCount: number
+    ) {
+
+        const messageBuffer = Buffer.from(
+            JSON.stringify({
+                notificationId,
+                retryCount
+            })
+        );
+
+        this.channel.publish(
             'notifyflow.retry',
             routingKey,
             messageBuffer,
             {
-                persistent:true,
-                contentType:'application/json',
-                mandatory:true
+                persistent: true,
+                contentType: 'application/json',
+                mandatory: true
             }
         );
 
@@ -126,7 +200,7 @@ export class RabbitmqService implements OnModuleInit,OnModuleDestroy {
 
     }
 
-    private getRetryQueue(retryCount:number){
+    private getRetryQueue(retryCount: number) {
         const retryQueues = [
             'notification.email.retry.10s',
             'notification.email.retry.30s',
@@ -139,8 +213,8 @@ export class RabbitmqService implements OnModuleInit,OnModuleDestroy {
 
     async onModuleDestroy() {
 
-        if(this.channel) await this.channel.close();
-        if(this.connection) await this.connection.close()
+        if (this.channel) await this.channel.close();
+        if (this.connection) await this.connection.close()
 
     }
 

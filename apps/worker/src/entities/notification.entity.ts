@@ -4,6 +4,7 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateCol
 export enum NotifcationStatus {
     PENDING = 'PENDING',
     PROCESSING = 'PROCESSING',
+    RETRYING = 'RETRYING',
     SENT = 'SENT',
     FAILED = 'FAILED',
 }

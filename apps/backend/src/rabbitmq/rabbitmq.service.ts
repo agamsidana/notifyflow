@@ -106,7 +106,7 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
             await this.channel.bindQueue(
                 'notifications.email',
                 'notifyflow.notifications',
-                'notification.email.dead'
+                'notification.email'
             )
 
             this.logger.log('RabbitMQ connected and topology configured!');
