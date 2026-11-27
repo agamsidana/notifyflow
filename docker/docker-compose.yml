@@ -1,0 +1,30 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: notifyflow-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: notifyflow
+      RABBITMQ_DEFAULT_PASS: notifyflow123
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17
+    container_name: notifyflow-postgres
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: notifyflow
+      POSTGRES_PASSWORD: notifyflow123
+      POSTGRES_DB: notifyflow
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+    rabbitmq_data:
+    postgres_data:
