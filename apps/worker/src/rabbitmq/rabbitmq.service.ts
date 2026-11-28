@@ -4,6 +4,7 @@ import * as amqp from 'amqplib'
 import { EmailService } from 'src/email/email.service';
 import { NotifcationStatus, NotificationEntity } from 'src/entities/notification.entity';
 import { Repository } from 'typeorm';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
@@ -15,12 +16,26 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
     private connection!: amqp.ChannelModel;
     private channel!: amqp.ConfirmChannel;
 
+    private readonly returnMessageIds = new Set<string>();
+
     async onModuleInit() {
 
         const url = 'amqp://notifyflow:notifyflow123@localhost:5672'
 
         this.connection = await amqp.connect(url);
         this.channel = await this.connection.createConfirmChannel();
+
+        this.channel.on('return', (message) => {
+
+            const correlationId = message.properties.correlationId;
+
+            if (correlationId) {
+                this.returnMessageIds.add(correlationId);
+            }
+
+            this.logger.error(`RabbitMq returned an unroutable message ${message.fields.routingKey}`);
+
+        })
 
         await this.channel.assertExchange(
             'notifyflow.notifications',
@@ -136,7 +151,7 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
                             retryErr,
                         );
 
-                        this.channel.nack(message,false,true);
+                        this.channel.nack(message, false, true);
 
                     }
 
@@ -150,6 +165,8 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
 
     private async publishDeadLetterMessage(notificationId: string, retryCount: number) {
 
+        const correlationId = randomUUID();
+
         const messageBuffer = Buffer.from(
             JSON.stringify({
                 notificationId,
@@ -157,18 +174,30 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
             })
         );
 
-        this.channel.publish(
-            'notifyflow.dead',
-            'notification.email.dead',
-            messageBuffer,
-            {
-                persistent: true,
-                contentType: 'application/json',
-                mandatory: true
-            }
-        )
+        try {
 
-        await this.channel.waitForConfirms();
+            this.channel.publish(
+                'notifyflow.dead',
+                'notification.email.dead',
+                messageBuffer,
+                {
+                    persistent: true,
+                    contentType: 'application/json',
+                    mandatory: true,
+                    correlationId
+                }
+            )
+
+            await this.channel.waitForConfirms();
+
+            if (this.returnMessageIds.has(correlationId)) {
+                throw new Error('Dead letter message could not be routed');
+            }
+
+        }
+        finally {
+            this.returnMessageIds.delete(correlationId);
+        }
 
     }
 
@@ -178,6 +207,8 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
         retryCount: number
     ) {
 
+        const correlationId = randomUUID();
+
         const messageBuffer = Buffer.from(
             JSON.stringify({
                 notificationId,
@@ -185,18 +216,32 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
             })
         );
 
-        this.channel.publish(
-            'notifyflow.retry',
-            routingKey,
-            messageBuffer,
-            {
-                persistent: true,
-                contentType: 'application/json',
-                mandatory: true
-            }
-        );
+        try {
 
-        await this.channel.waitForConfirms();
+            this.channel.publish(
+                'notifyflow.retry',
+                routingKey,
+                messageBuffer,
+                {
+                    persistent: true,
+                    contentType: 'application/json',
+                    mandatory: true,
+                    correlationId
+                }
+            );
+
+            await this.channel.waitForConfirms();
+
+            if (this.returnMessageIds.has(correlationId)) {
+                throw new Error(`Retry message could not be routed ${routingKey}`);
+            };
+
+        }
+        finally {
+            this.returnMessageIds.delete(correlationId);
+        }
+
+
 
     }
 
