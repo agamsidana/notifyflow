@@ -113,7 +113,7 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
 
                             const nextRetryCount = retryCount + 1;
 
-                            this.publishRetryMessage(retryQueue, notificationId, nextRetryCount);
+                            await this.publishRetryMessage(retryQueue, notificationId, nextRetryCount);
 
                             await this.notificationRepository.update(
                                 notificationId,
@@ -139,9 +139,9 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
                                 `Retries exhausted for notification ${notificationId}`,
                             );
 
-                            this.channel.ack(message);
-
                         }
+
+                        this.channel.ack(message);
 
                     }
                     catch (retryErr) {
