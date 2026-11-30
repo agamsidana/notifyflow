@@ -1,0 +1,14 @@
+function DashboardPage(){
+
+    return (
+
+        <div>
+            <h1>Dashboard</h1>
+            <p>Welcome to notifyFlow</p>
+        </div>
+
+    )
+
+}
+
+export default DashboardPage;
