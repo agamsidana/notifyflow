@@ -1,18 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { NotificationEntity } from './entities/notification.entity';
 import { Repository } from 'typeorm';
 import { CreateNotificationDto } from './dto/createnotification.dto';
 import { RabbitmqService } from 'src/rabbitmq/rabbitmq.service';
+import { NotifcationStatus } from './enums/notification.status.enum';
 
 @Injectable()
 export class NotificationsService {
 
-    constructor(@InjectRepository(NotificationEntity) private readonly notificationRepository:Repository<NotificationEntity>,private readonly rabbitmqService:RabbitmqService){}
+    constructor(@InjectRepository(NotificationEntity) private readonly notificationRepository: Repository<NotificationEntity>, private readonly rabbitmqService: RabbitmqService) { }
 
-    async createNotification(dto:CreateNotificationDto){
+    async createNotification(dto: CreateNotificationDto) {
 
-        const {to,subject,body} = dto;
+        const { to, subject, body } = dto;
 
         const notification = this.notificationRepository.create({
             to,
@@ -25,20 +26,54 @@ export class NotificationsService {
         await this.rabbitmqService.publishMessage(
             'notification.email',
             {
-                notificationId:savedNotification.id
+                notificationId: savedNotification.id
             }
         )
 
         return {
-            
-            message:'Notification saved successfully',
-            data:{
-                to:savedNotification.to,
-                subject:savedNotification.subject,
-                body:savedNotification.body
+
+            message: 'Notification saved successfully',
+            data: {
+                to: savedNotification.to,
+                subject: savedNotification.subject,
+                body: savedNotification.body
             }
 
         }
+
+    }
+
+    async replayNotifiation(id: string) {
+
+        const result = await this.notificationRepository.update(
+            {
+                id,
+                status:NotifcationStatus.FAILED
+            },
+            {
+                status:NotifcationStatus.PENDING
+            }
+        );
+
+        if(result.affected == 0){
+            throw new BadRequestException('Notification does not exists or is not in FAILED status');
+        }
+
+        await this.rabbitmqService.publishMessage(
+            'notification.email',
+            {
+
+                notificationId: id,
+                retryCount: 0
+
+            }
+        );
+
+        return {
+            message: 'Notification replay scheduled successfully',
+            notificationId: id,
+            status: NotifcationStatus.PENDING,
+        };
 
     }
 
