@@ -2,6 +2,7 @@ import { AlertCircle, Bell, CheckCircle, Clock } from 'lucide-react';
 import StatCard from '../components/StatCard';
 import './DashboardPage.css';
 import RecentNotification from '../components/RecentNotifications';
+import QuickActions from '../components/QuickActions';
 
 function DashboardPage() {
 
@@ -14,6 +15,8 @@ function DashboardPage() {
                     <p>Here's what's happening with your notifications.</p>
                 </div>
             </div>
+
+            <QuickActions/>
 
             <div className="dashboard-stats">
                 <StatCard

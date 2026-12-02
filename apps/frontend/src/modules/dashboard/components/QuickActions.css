@@ -1,0 +1,46 @@
+.quick-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 22px 24px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.quick-actions h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.quick-actions p {
+  margin-top: 5px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.create-notification-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 11px 16px;
+  border: none;
+  border-radius: 8px;
+
+  background: #5746df;
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition: background 0.2s;
+}
+
+.create-notification-button:hover {
+  background: #4635c5;
+}
