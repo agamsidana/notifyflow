@@ -1,0 +1,109 @@
+.notification-table-section {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.notification-table-header {
+  margin-bottom: 24px;
+}
+
+.notification-table-header h2 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.notification-table-header p {
+  margin-top: 5px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.notification-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.notification-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.notification-table th {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.notification-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #475569;
+  font-size: 13px;
+}
+
+.notification-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.notification-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.notification-status.sent {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.notification-status.pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.notification-status.failed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.notification-status.retrying {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.notification-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notification-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #64748b;
+
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.notification-actions button:hover {
+  background: #f5f3ff;
+  color: #5746df;
+  border-color: #ddd6fe;
+}

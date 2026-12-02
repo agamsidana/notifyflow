@@ -1,0 +1,60 @@
+.notification-filters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.notification-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 0 14px;
+  height: 44px;
+
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+
+  color: #94a3b8;
+}
+
+.notification-search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.notification-search input::placeholder {
+  color: #94a3b8;
+}
+
+.notification-status-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  height: 44px;
+  padding: 0 14px;
+
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+
+  color: #64748b;
+}
+
+.notification-status-filter select {
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+}

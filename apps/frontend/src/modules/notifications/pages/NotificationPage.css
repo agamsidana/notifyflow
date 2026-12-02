@@ -1,0 +1,17 @@
+.notifications-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.notifications-heading h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.notifications-heading p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #64748b;
+}
