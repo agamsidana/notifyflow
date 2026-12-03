@@ -5,6 +5,7 @@ import { Repository } from 'typeorm';
 import { CreateNotificationDto } from './dto/createnotification.dto';
 import { RabbitmqService } from 'src/rabbitmq/rabbitmq.service';
 import { NotifcationStatus } from './enums/notification.status.enum';
+import { PaginationQueryDto } from './dto/pagination-query.dto';
 
 @Injectable()
 export class NotificationsService {
@@ -74,6 +75,36 @@ export class NotificationsService {
             notificationId: id,
             status: NotifcationStatus.PENDING,
         };
+
+    }
+
+    async getAllNotification(dto:PaginationQueryDto){
+
+        const {page,limit} = dto;
+        const skip = (page-1)*limit;
+
+        const [notifications,total] = await this.notificationRepository.findAndCount({
+            order:{
+                createdAt:'ASC'
+            },
+            skip,
+            take:limit
+        });
+
+        return {
+            data:notifications,
+            meta:{
+                total,
+                page,
+                limit,
+                totalPages:Math.ceil(total/limit),
+                hasNextPage:page*limit < total,
+                hasPreviousPage:page>1
+
+            }
+        }
+
+
 
     }
 

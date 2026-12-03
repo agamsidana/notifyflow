@@ -1,6 +1,7 @@
-import { Body, Controller, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, } from '@nestjs/common';
 import { CreateNotificationDto } from './dto/createnotification.dto';
 import { NotificationsService } from './notifications.service';
+import { PaginationQueryDto } from './dto/pagination-query.dto';
 
 @Controller('notifications')
 export class NotificationsController {
@@ -15,6 +16,11 @@ export class NotificationsController {
     @Post(':id/replay')
     async replay(@Param('id') id:string){
         return await this.notificationService.replayNotifiation(id);
+    }
+
+    @Get()
+    async getAllNotification(@Query() dto:PaginationQueryDto){
+        await this.notificationService.getAllNotification(dto);
     }
 
 }
