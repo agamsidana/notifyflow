@@ -3,8 +3,19 @@ import NotificationPagination from '../components/NotificationPagination';
 import NotificationStats from '../components/NotificationStats';
 import NotificationTable from '../components/NotificationTable';
 import './NotificationPage.css';
+import useNotification from '../hooks/useNotification';
 
 function NotificationPage() {
+
+    const {notifications,meta,error,loading,fetchNotifications} = useNotification();
+
+    if(loading){
+        return <p>Loading notifications.....</p>;
+    }
+    
+    if(error){
+        return <p>{error}</p>;
+    }
 
     return (
         <div className="notifications-page">
@@ -19,9 +30,9 @@ function NotificationPage() {
 
             <NotificationFilter/>
 
-            <NotificationTable/>
+            <NotificationTable notifications={notifications}/>
 
-            <NotificationPagination/>
+            {meta && <NotificationPagination meta={meta} onPageChange={fetchNotifications}/>}
 
         </div>
     );

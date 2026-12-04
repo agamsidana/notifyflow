@@ -1,3 +1,6 @@
+
+/* Main section */
+
 .notification-table-section {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -21,16 +24,50 @@
   color: #64748b;
 }
 
+/* Table wrapper */
+
 .notification-table-wrapper {
   width: 100%;
   overflow-x: auto;
 }
 
+/* Table layout */
+
 .notification-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
 }
+
+/* Column widths */
+
+.notification-table th:nth-child(1),
+.notification-table td:nth-child(1) {
+  width: 25%;
+}
+
+.notification-table th:nth-child(2),
+.notification-table td:nth-child(2) {
+  width: 27%;
+}
+
+.notification-table th:nth-child(3),
+.notification-table td:nth-child(3) {
+  width: 15%;
+}
+
+.notification-table th:nth-child(4),
+.notification-table td:nth-child(4) {
+  width: 20%;
+}
+
+.notification-table th:nth-child(5),
+.notification-table td:nth-child(5) {
+  width: 13%;
+}
+
+/* Table headings */
 
 .notification-table th {
   padding: 13px 12px;
@@ -38,18 +75,46 @@
   color: #94a3b8;
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
 }
+
+/* Table cells */
 
 .notification-table td {
   padding: 16px 12px;
   border-bottom: 1px solid #f1f5f9;
   color: #475569;
   font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Row hover */
+
+.notification-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.notification-table tbody tr:hover {
+  background: #faf9ff;
 }
 
 .notification-table tbody tr:last-child td {
   border-bottom: none;
 }
+
+/* Recipient and subject truncation */
+
+.notification-cell-text {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Notification status badges */
 
 .notification-status {
   display: inline-block;
@@ -57,6 +122,7 @@
   border-radius: 20px;
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .notification-status.sent {
@@ -79,6 +145,13 @@
   color: #6d28d9;
 }
 
+.notification-status.processing {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+/* Action buttons */
+
 .notification-actions {
   display: flex;
   align-items: center;
@@ -89,15 +162,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
+  flex-shrink: 0;
   width: 34px;
   height: 34px;
-
   border: 1px solid #e5e7eb;
   border-radius: 7px;
   background: #ffffff;
   color: #64748b;
-
   cursor: pointer;
   transition: 0.2s;
 }
@@ -106,4 +177,13 @@
   background: #f5f3ff;
   color: #5746df;
   border-color: #ddd6fe;
+}
+
+/* Empty state */
+
+.empty-notifications {
+  padding: 40px 12px !important;
+  text-align: center;
+  color: #94a3b8 !important;
+  font-size: 13px;
 }

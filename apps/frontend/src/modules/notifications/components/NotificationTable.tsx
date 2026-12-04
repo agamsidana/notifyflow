@@ -1,101 +1,71 @@
 import { Eye, RotateCcw } from "lucide-react";
 import './NotificationTable.css';
+import type { Notification } from "../types/notification.types";
 
-function NotificationTable() {
+interface NotificationTableProps {
+    notifications: Notification[]
+}
+
+function NotificationTable({ notifications }: NotificationTableProps) {
 
     return (
-        <section className="notification-table-section">
-            <div className="notification-table-header">
-                <div>
-                    <h2>All Notifications</h2>
-                    <p>View and manage your notification history.</p>
-                </div>
-            </div>
+        <table className="notification-table">
+        <tbody>
+            {notifications.length === 0 ? (
+                <tr>
+                    <td colSpan={5} className="empty-notifications">
+                        No notifications found.
+                    </td>
+                </tr>
+            ) : (
+                notifications.map((notification) => (
+                    <tr key={notification.id}>
+                        <td>
+                            <span className="notification-cell-text" title={notification.to}>
+                                {notification.to}
+                            </span>
+                        </td>
 
-            <div className="notification-table-wrapper">
-                <table className="notification-table">
-                    <thead>
-                        <tr>
-                            <th>Recipient</th>
-                            <th>Subject</th>
-                            <th>Status</th>
-                            <th>Created At</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
+                        <td>
+                            <span className="notification-cell-text" title={notification.subject}>
+                                {notification.subject}
+                            </span>
+                        </td>
 
-                    <tbody>
-                        <tr>
-                            <td>john@example.com</td>
-                            <td>Welcome to NotifyFlow</td>
-                            <td>
-                                <span className="notification-status sent">Sent</span>
-                            </td>
-                            <td>Dec 02, 2026</td>
-                            <td>
-                                <div className="notification-actions">
-                                    <button title="View notification">
-                                        <Eye size={17} />
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                        <td>
+                            <span
+                                className={`notification-status ${notification.status.toLowerCase()}`}
+                            >
+                                {notification.status.charAt(0) +
+                                    notification.status.slice(1).toLowerCase()}
+                            </span>
+                        </td>
 
-                        <tr>
-                            <td>alice@example.com</td>
-                            <td>Password Reset</td>
-                            <td>
-                                <span className="notification-status pending">Pending</span>
-                            </td>
-                            <td>Dec 02, 2026</td>
-                            <td>
-                                <div className="notification-actions">
-                                    <button title="View notification">
-                                        <Eye size={17} />
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                        <td>
+                            {new Date(notification.createdAt).toLocaleDateString('en-GB', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                            })}
+                        </td>
+                        <td>
+                            <div className="notification-actions">
+                                <button title="View notification">
+                                    <Eye size={17} />
+                                </button>
 
-                        <tr>
-                            <td>mark@example.com</td>
-                            <td>Account Verification</td>
-                            <td>
-                                <span className="notification-status failed">Failed</span>
-                            </td>
-                            <td>Dec 01, 2026</td>
-                            <td>
-                                <div className="notification-actions">
-                                    <button title="View notification">
-                                        <Eye size={17} />
-                                    </button>
-
+                                {notification.status === 'FAILED' && (
                                     <button title="Replay notification">
                                         <RotateCcw size={17} />
                                     </button>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>sarah@example.com</td>
-                            <td>Weekly Report</td>
-                            <td>
-                                <span className="notification-status retrying">Retrying</span>
-                            </td>
-                            <td>Dec 01, 2026</td>
-                            <td>
-                                <div className="notification-actions">
-                                    <button title="View notification">
-                                        <Eye size={17} />
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+                                )}
+                            </div>
+                        </td>
+                    </tr>
+                ))
+            )}
+        </tbody>
+        </table>
     );
 
 }

@@ -20,7 +20,7 @@ export class NotificationsController {
 
     @Get()
     async getAllNotification(@Query() dto:PaginationQueryDto){
-        await this.notificationService.getAllNotification(dto);
+        return await this.notificationService.getAllNotification(dto);
     }
 
 }
