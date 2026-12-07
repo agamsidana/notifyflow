@@ -3,10 +3,11 @@ import './NotificationTable.css';
 import type { Notification } from "../types/notification.types";
 
 interface NotificationTableProps {
-    notifications: Notification[]
+    notifications: Notification[],
+    onReplay: (id:string) => void
 }
 
-function NotificationTable({ notifications }: NotificationTableProps) {
+function NotificationTable({ notifications,onReplay }: NotificationTableProps) {
 
     return (
         <table className="notification-table">
@@ -55,7 +56,7 @@ function NotificationTable({ notifications }: NotificationTableProps) {
                                 </button>
 
                                 {notification.status === 'FAILED' && (
-                                    <button title="Replay notification">
+                                    <button title="Replay notification" onClick={()=>onReplay(notification.id)}>
                                         <RotateCcw size={17} />
                                     </button>
                                 )}

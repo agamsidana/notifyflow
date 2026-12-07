@@ -25,5 +25,11 @@ export const createNotification = async (data:CreateNotificationPayload)=>{
 
     return response.data;
 
+}
+
+export const replayNotification = async (id:string)=>{
+    
+    const response = await apiClient.post(`/notifications/${id}/replay`);
+    return response.data;
 
 }

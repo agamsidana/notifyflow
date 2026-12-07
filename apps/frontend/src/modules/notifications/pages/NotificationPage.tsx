@@ -5,6 +5,7 @@ import NotificationTable from '../components/NotificationTable';
 import './NotificationPage.css';
 import useNotification from '../hooks/useNotification';
 import { useLocation } from 'react-router-dom';
+import { replayNotification } from '../services/notificationService';
 
 function NotificationPage() {
 
@@ -20,6 +21,18 @@ function NotificationPage() {
 
     if (error) {
         return <p>{error}</p>;
+    }
+
+    const handleReplay = async (id:string)=>{
+        try {
+            const response = await replayNotification(id);
+
+            await fetchNotifications()
+
+        }
+        catch(err){
+            console.log('Failed to replay notification',error);
+        }
     }
 
     return (
@@ -41,7 +54,7 @@ function NotificationPage() {
                 </div>
             )}
 
-            <NotificationTable notifications={notifications} />
+            <NotificationTable notifications={notifications} onReplay={handleReplay}/>
 
             {meta && <NotificationPagination meta={meta} onPageChange={fetchNotifications} />}
 
