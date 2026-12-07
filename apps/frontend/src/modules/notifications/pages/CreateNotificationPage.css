@@ -1,0 +1,115 @@
+.create-notification-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.create-notification-page .page-heading h1 {
+  font-size: 24px;
+  font-weight: 650;
+  color: #1e293b;
+}
+
+.create-notification-page .page-heading p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.create-notification-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 28px;
+  max-width: 760px;
+}
+
+.create-notification-card h2 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.form-description {
+  margin-top: 6px;
+  margin-bottom: 26px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.create-notification-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #1e293b;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #5746df;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #94a3b8;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 140px;
+}
+
+.submit-notification-btn {
+  align-self: flex-start;
+  padding: 11px 20px;
+  background: #5746df;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.submit-notification-btn:hover {
+  background: #4938ca;
+}
+
+.submit-notification-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-error {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 13px;
+}

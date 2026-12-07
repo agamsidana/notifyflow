@@ -4,16 +4,21 @@ import NotificationStats from '../components/NotificationStats';
 import NotificationTable from '../components/NotificationTable';
 import './NotificationPage.css';
 import useNotification from '../hooks/useNotification';
+import { useLocation } from 'react-router-dom';
 
 function NotificationPage() {
 
-    const {notifications,meta,error,loading,fetchNotifications} = useNotification();
+    const { notifications, meta, error, loading, fetchNotifications } = useNotification();
 
-    if(loading){
+    const location = useLocation();
+
+    const successMessage = location.state?.successMessage as string | undefined;
+
+    if (loading) {
         return <p>Loading notifications.....</p>;
     }
-    
-    if(error){
+
+    if (error) {
         return <p>{error}</p>;
     }
 
@@ -28,11 +33,17 @@ function NotificationPage() {
 
             <NotificationStats />
 
-            <NotificationFilter/>
+            <NotificationFilter />
 
-            <NotificationTable notifications={notifications}/>
+            {successMessage && (
+                <div className="notification-success">
+                    {successMessage}
+                </div>
+            )}
 
-            {meta && <NotificationPagination meta={meta} onPageChange={fetchNotifications}/>}
+            <NotificationTable notifications={notifications} />
+
+            {meta && <NotificationPagination meta={meta} onPageChange={fetchNotifications} />}
 
         </div>
     );
