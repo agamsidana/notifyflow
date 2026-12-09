@@ -1,5 +1,6 @@
 import { Type } from "class-transformer";
-import { IsNumber, IsOptional, Max, Min } from "class-validator";
+import { IsEnum, IsNumber, IsOptional, IsString, Max, Min } from "class-validator";
+import { NotifcationStatus } from "../enums/notification.status.enum";
 
 export class PaginationQueryDto{
 
@@ -15,5 +16,13 @@ export class PaginationQueryDto{
     @Min(1)
     @Max(100)
     limit:number = 10;
+
+    @IsOptional()
+    @IsString()
+    search?:string;
+
+    @IsOptional()
+    @IsEnum(NotifcationStatus)
+    status?:NotifcationStatus;
 
 }

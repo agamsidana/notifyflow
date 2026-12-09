@@ -80,16 +80,31 @@ export class NotificationsService {
 
     async getAllNotification(dto:PaginationQueryDto){
 
-        const {page,limit} = dto;
+        const {page,limit,search,status} = dto;
         const skip = (page-1)*limit;
 
-        const [notifications,total] = await this.notificationRepository.findAndCount({
-            order:{
-                createdAt:'ASC'
-            },
-            skip,
-            take:limit
-        });
+        const query = this.notificationRepository.createQueryBuilder('notification');
+
+        if(search){
+            query.andWhere(
+                `(notification.to ILIKE :search OR notification.subject ILIKE :search)`,
+                {search:`%${search}%`}
+            )
+        }
+
+        if(status){
+            query.andWhere(
+                'notification.status = :status',
+                {status}
+            )
+        };
+
+
+        const [notifications,total] = await query
+        .orderBy('notification.createdAt','ASC')
+        .skip(skip)
+        .take(limit)
+        .getManyAndCount();
 
         return {
             data:notifications,

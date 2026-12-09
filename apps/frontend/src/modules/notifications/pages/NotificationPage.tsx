@@ -9,30 +9,36 @@ import { replayNotification } from '../services/notificationService';
 
 function NotificationPage() {
 
-    const { notifications, meta, error, loading, fetchNotifications } = useNotification();
+    const { notifications, meta, error, loading, search, setSearch, status, setStatus, fetchNotifications, limit } = useNotification();
 
     const location = useLocation();
 
     const successMessage = location.state?.successMessage as string | undefined;
 
-    if (loading) {
-        return <p>Loading notifications.....</p>;
-    }
-
-    if (error) {
-        return <p>{error}</p>;
-    }
-
-    const handleReplay = async (id:string)=>{
+    const handleReplay = async (id: string) => {
         try {
             const response = await replayNotification(id);
 
             await fetchNotifications()
 
         }
-        catch(err){
-            console.log('Failed to replay notification',error);
+        catch (err) {
+            console.log('Failed to replay notification', error);
         }
+    }
+
+    const handleSearchChange = (value: string) => {
+
+        setSearch(value);
+        fetchNotifications(1, limit, value, status);
+
+    }
+
+    const handleStatusChange = (value: string) => {
+        console.log('Selected status:', value);
+        setStatus(value);
+        fetchNotifications(1, limit, search, value);
+
     }
 
     return (
@@ -46,7 +52,9 @@ function NotificationPage() {
 
             <NotificationStats />
 
-            <NotificationFilter />
+            <NotificationFilter search={search} status={status} onSearchChange={handleSearchChange} onStatusChange={handleStatusChange} />
+
+            {error && <p>{error}</p>}
 
             {successMessage && (
                 <div className="notification-success">
@@ -54,7 +62,7 @@ function NotificationPage() {
                 </div>
             )}
 
-            <NotificationTable notifications={notifications} onReplay={handleReplay}/>
+            {loading ? <p>Loading notifications...</p> : <NotificationTable notifications={notifications} onReplay={handleReplay} />}
 
             {meta && <NotificationPagination meta={meta} onPageChange={fetchNotifications} />}
 
