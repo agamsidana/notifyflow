@@ -123,4 +123,57 @@ export class NotificationsService {
 
     }
 
+    async getNotificationStats(){
+
+        const [total,sent,failed,pending,retrying,recentNotifications] = await Promise.all([
+            this.notificationRepository.count(),
+
+            this.notificationRepository.count({
+                where:{
+                    status:NotifcationStatus.SENT
+                }
+            }),
+
+            this.notificationRepository.count({
+                where:{
+                    status:NotifcationStatus.FAILED
+                }
+            }),
+
+            this.notificationRepository.count({
+                where:{
+                    status:NotifcationStatus.PENDING
+                }
+            }),
+
+            this.notificationRepository.count({
+                where:{
+                    status:NotifcationStatus.RETRYING
+                }
+            }),
+
+            this.notificationRepository.find({
+                order:{
+                    createdAt:'DESC'
+                },
+                
+                take:5
+                
+            })
+
+        ])
+
+        return {
+            data:{
+                total,
+                sent,
+                failed,
+                pending,
+                retrying,
+                recentNotifications
+            }
+        }
+
+    }
+
 }

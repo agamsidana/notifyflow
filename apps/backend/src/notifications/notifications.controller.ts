@@ -23,4 +23,9 @@ export class NotificationsController {
         return await this.notificationService.getAllNotification(dto);
     }
 
+    @Get('dashboard')
+    async getDashboardData(){
+        return await this.notificationService.getNotificationStats();
+    }
+
 }
