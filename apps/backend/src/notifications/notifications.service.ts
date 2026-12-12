@@ -165,11 +165,13 @@ export class NotificationsService {
 
         return {
             data:{
+                stats:{
                 total,
                 sent,
                 failed,
                 pending,
                 retrying,
+                },
                 recentNotifications
             }
         }

@@ -3,8 +3,19 @@ import StatCard from '../components/StatCard';
 import './DashboardPage.css';
 import RecentNotification from '../components/RecentNotifications';
 import QuickActions from '../components/QuickActions';
+import useDashboard from '../hooks/useDashboard';
 
 function DashboardPage() {
+
+    const {loading,error,dashboardData} = useDashboard();
+
+    if(loading){
+        return <p>Loading dashboard...</p>
+    }
+
+    if(error){
+        return <p>{error}</p>
+    }
 
     return (
 
@@ -16,12 +27,10 @@ function DashboardPage() {
                 </div>
             </div>
 
-            <QuickActions/>
-
             <div className="dashboard-stats">
                 <StatCard
                     title="Total Notifications"
-                    value={1248}
+                    value={dashboardData?.data.stats.total ?? 0}
                     description="All notifications"
                     icon={Bell}
                     iconColor="#5746df"
@@ -30,7 +39,7 @@ function DashboardPage() {
 
                 <StatCard
                     title="Sent"
-                    value={1120}
+                    value={dashboardData?.data.stats.sent ?? 0}
                     description="Successfully processed"
                     icon={CheckCircle}
                     iconColor="#16a34a"
@@ -39,7 +48,7 @@ function DashboardPage() {
 
                 <StatCard
                     title="Pending"
-                    value={18}
+                    value={dashboardData?.data.stats.pending ?? 0}
                     description="Awaiting processing"
                     icon={Clock}
                     iconColor="#d97706"
@@ -48,14 +57,14 @@ function DashboardPage() {
 
                 <StatCard
                     title="Failed"
-                    value={12}
+                    value={dashboardData?.data.stats.failed ?? 0}
                     description="Require attention"
                     icon={AlertCircle}
                     iconColor="#dc2626"
                     iconColorBackground="#fee2e2"
                 />
             </div>
-            <RecentNotification/>
+            <RecentNotification recentNotifications = {dashboardData?.data?.recentNotifications ?? [] }/>
         </div>
     );
 

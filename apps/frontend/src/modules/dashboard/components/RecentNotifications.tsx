@@ -1,7 +1,15 @@
 import { Eye } from "lucide-react";
 import './RecentNotifications.css';
+import type { Notification } from "../../notifications/types/notification.types";
 
-function RecentNotification() {
+
+interface RecentNotificationProps {
+    recentNotifications: Notification[];
+}
+
+
+function RecentNotification({recentNotifications}:RecentNotificationProps ) {
+
     return (
         <section className="recent-notifications">
             <div className="recent-notifications-header">
@@ -28,33 +36,40 @@ function RecentNotification() {
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td>john@example.com</td>
-                            <td>Welcome to NotifyFlow</td>
-                            <td><span className="status-badge sent">Sent</span></td>
-                            <td>Dec 02, 2026</td>
-                        </tr>
+                        {recentNotifications.length === 0 ? (
 
-                        <tr>
-                            <td>alice@example.com</td>
-                            <td>Password Reset</td>
-                            <td><span className="status-badge pending">Pending</span></td>
-                            <td>Dec 02, 2026</td>
-                        </tr>
+                            <tr>
+                                <td colSpan={4}>No notifications found.</td>
+                            </tr>
 
-                        <tr>
-                            <td>mark@example.com</td>
-                            <td>Account Verification</td>
-                            <td><span className="status-badge failed">Failed</span></td>
-                            <td>Dec 01, 2026</td>
-                        </tr>
+                        ) : (
 
-                        <tr>
-                            <td>sarah@example.com</td>
-                            <td>Weekly Report</td>
-                            <td><span className="status-badge retrying">Retrying</span></td>
-                            <td>Dec 01, 2026</td>
-                        </tr>
+                            recentNotifications.map((notification) => (
+
+                                <tr key={notification.id}>
+                                    <td>{notification.to}</td>
+
+                                    <td>{notification.subject}</td>
+
+                                    <td>
+                                        <span className={`status-badge ${notification.status.toLowerCase()}`}>
+                                            {notification.status.charAt(0) +
+                                                notification.status.slice(1).toLowerCase()}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {new Date(notification.createdAt).toLocaleDateString('en-GB', {
+                                            day: '2-digit',
+                                            month: 'short',
+                                            year: 'numeric'
+                                        })}
+                                    </td>
+                                </tr>
+
+                            ))
+
+                        )}
                     </tbody>
                 </table>
             </div>
