@@ -83,9 +83,27 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
                         this.channel.ack(message);
                         return;
                     }
+                    const result = await this.notificationRepository
+                        .createQueryBuilder()
+                        .update()
+                        .set({
+                            status: NotifcationStatus.PROCESSING
+                        })
+                        .where('id = :id', { id: notificationId })
+                        .andWhere('status IN (:...statuses)', {
+                            statuses: [
+                                NotifcationStatus.PENDING,
+                                NotifcationStatus.RETRYING
+                            ]
+                        })
+                        .execute();
 
-                    notification.status = NotifcationStatus.PROCESSING;
-                    await this.notificationRepository.save(notification);
+
+                    if (result.affected === 0) {
+                        this.channel.ack(message);
+                        return;
+                    }
+
 
                     await this.emailService.sendMail({
                         to: notification.to,
@@ -94,7 +112,9 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
                     });
 
                     notification.status = NotifcationStatus.SENT;
-                    await this.notificationRepository.save(notification);
+                    await this.notificationRepository.update(notificationId,{
+                        status:NotifcationStatus.SENT
+                    });
 
                     this.logger.log(`Email sent successfully: ${notification.id}`);
 
