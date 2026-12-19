@@ -4,14 +4,17 @@ import NotificationStats from '../components/NotificationStats';
 import NotificationTable from '../components/NotificationTable';
 import './NotificationPage.css';
 import useNotification from '../hooks/useNotification';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { replayNotification } from '../services/notificationService';
+import { Plus } from 'lucide-react';
 
 function NotificationPage() {
 
     const { notifications, meta, error, loading, search, setSearch, status, setStatus, fetchNotifications, limit } = useNotification();
 
     const location = useLocation();
+
+    const navigate = useNavigate();
 
     const successMessage = location.state?.successMessage as string | undefined;
 
@@ -48,6 +51,14 @@ function NotificationPage() {
                     <h1>Notifications</h1>
                     <p>Manage and track all your email notifications.</p>
                 </div>
+
+                <button
+                    className="create-notification-btn"
+                    onClick={() => navigate('/notifications/create')}
+                >
+                    <Plus size={18} />
+                    Create Notification
+                </button>
             </div>
 
             <NotificationStats />
