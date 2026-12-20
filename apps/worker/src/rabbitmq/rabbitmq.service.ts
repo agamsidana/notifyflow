@@ -5,11 +5,12 @@ import { EmailService } from 'src/email/email.service';
 import { NotifcationStatus, NotificationEntity } from 'src/entities/notification.entity';
 import { Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
 
-    constructor(@InjectRepository(NotificationEntity) private readonly notificationRepository: Repository<NotificationEntity>, private readonly emailService: EmailService) { }
+    constructor(@InjectRepository(NotificationEntity) private readonly notificationRepository: Repository<NotificationEntity>, private readonly emailService: EmailService,private readonly confifService:ConfigService) { }
 
     private readonly logger = new Logger(RabbitmqService.name);
 
@@ -20,7 +21,7 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
 
     async onModuleInit() {
 
-        const url = 'amqp://notifyflow:notifyflow123@localhost:5672'
+        const url = this.confifService.getOrThrow<string>('RABBITMQ_URL')
 
         this.connection = await amqp.connect(url);
         this.channel = await this.connection.createConfirmChannel();

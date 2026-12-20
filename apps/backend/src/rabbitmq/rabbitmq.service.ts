@@ -1,9 +1,12 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import * as amqp from 'amqplib';
 import { Buffer } from 'buffer';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
+
+    constructor(private readonly configService:ConfigService){}
 
     private readonly logger = new Logger(RabbitmqService.name);
 
@@ -13,7 +16,7 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
     async onModuleInit() {
 
         try {
-            const url = 'amqp://notifyflow:notifyflow123@localhost:5672'
+            const url = this.configService.getOrThrow<string>('RABBITMQ_URL')
 
             this.connection = await amqp.connect(url);
 
